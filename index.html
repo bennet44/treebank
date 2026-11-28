@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>小樹銀行・我的果園</title>
+<meta name="theme-color" content="#2f9e44">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="小樹銀行">
+<meta name="referrer" content="no-referrer">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style id="css">
+/*
+VOICE: 溫暖、像全家一起看的白板，給小孩看得懂，給家長好操作
+IDEA: 白板上的三棵樹與能量池，變成會長大的果園
+PICTURE: 三棵樹依存款大小長高；休閒時間是一個大圓錶
+COLOUR and TYPE: 草地綠為主、陽光黃輔助、珊瑚紅只給休閒時間；系統圓體字
+LAYOUT: 上方果園場景，下方分頁卡片，手機單欄
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1f15);--ink:light-dark(#17301f,#e8f5ec);--mute:light-dark(#5b7263,#9fb8a8);
+--grass:light-dark(#2f9e44,#2b8a3e);--grassD:light-dark(#237a34,#1d5f2b);--sky:light-dark(#e7f7ec,#16301f);
+--sun:#ffc929;--coral:#ff6b5b;--card:light-dark(#f4faf5,#16291d);--line:light-dark(#d5e8da,#28432f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);padding:8px 14px;font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+button.pri{background:var(--grass);border-color:var(--grass);color:#fff}
+button.hot{background:var(--coral);border-color:var(--coral);color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
+header{background:var(--grass);color:#fff;padding:calc(14px + env(safe-area-inset-top)) max(4vw,16px,env(safe-area-inset-right)) 0 max(4vw,16px,env(safe-area-inset-left));display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{font-size:22px;margin:0;flex:1;line-height:1.2}
+header button{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.5);color:#fff;font-size:14px}
+.orchard{--skyH:158px;background:linear-gradient(light-dark(#d0ebff,#1b2f44) 0 var(--skyH),var(--grass) var(--skyH));padding:6px max(4vw,16px) 18px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;color:#fff}
+.tree{text-align:center}
+.tree svg{width:100%;height:160px;display:block}
+.tree b{display:block;font-size:clamp(20px,5vw,30px);line-height:1.1;white-space:nowrap}
+.tree small{font-size:13px;opacity:.9}
+nav{display:flex;gap:6px;padding:10px max(4vw,16px);overflow-x:auto;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+nav button{flex:none;border-radius:999px}
+nav button[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+main{padding:16px max(4vw,16px) 60px;max-width:760px;margin:0 auto;display:grid;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.card h2{font-size:18px;margin:0 0 10px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}
+.card h2 span{font-size:14px;color:var(--mute);font-weight:500}
+.row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);align-items:center}
+.row:last-child{border-bottom:0}
+.amt{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700;text-align:right}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.bar{height:14px;border-radius:99px;background:var(--line);overflow:hidden;margin:8px 0 4px}
+.bar i{display:block;height:100%;background:var(--sun);border-radius:99px}
+.split{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px;text-align:center;font-size:14px}
+.split div{background:var(--bg);border-radius:12px;padding:8px 4px;border:1px solid var(--line)}
+.split b{display:block;font-size:18px}
+.clock{display:grid;place-items:center;margin:4px auto 8px;width:min(240px,70vw);aspect-ratio:1;border-radius:50%;border:10px solid var(--coral);text-align:center}
+.clock b{font-size:clamp(44px,14vw,68px);line-height:1;font-variant-numeric:tabular-nums}
+.clock small{display:block;color:var(--mute);font-size:14px}
+.clock.run{border-color:var(--sun);animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.02)}}
+@media(prefers-reduced-motion:reduce){.clock.run{animation:none}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.hit{background:light-dark(#fff3bf,#4a3d0a);border-radius:12px;padding-inline:10px}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+.lock{color:var(--mute);font-size:14px}
+.empty{color:var(--mute);text-align:center;padding:14px 0}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:end center;z-index:20;padding:12px}
+.modal .form{background:var(--bg);color:var(--ink);border-radius:20px;padding:18px;width:min(480px,100%);display:grid;gap:12px;max-height:90vh;overflow:auto}
+.modal h3{margin:0;font-size:19px}
+.modal label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.modal input,.modal select,.modal textarea{font-size:16px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);min-height:44px;font-family:inherit}
+.err{color:var(--coral);font-size:14px;min-height:1em;margin:0}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:30;font-size:14px}
+@media(min-width:601px){.orchard{--skyH:197px}.modal{place-items:center}.tree svg{height:200px}}
+.alert{background:light-dark(#fff0ee,#3d1a16);border:1.5px solid var(--coral);border-radius:16px;padding:12px 14px;display:grid;gap:8px}
+.alert .row{border-bottom:0;padding:2px 0}
+.badge{display:inline-block;min-width:20px;height:20px;border-radius:99px;background:var(--coral);color:#fff;font-size:12px;line-height:20px;text-align:center;margin-inline-start:4px;padding:0 5px}
+.stamp{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.stamp b{font-size:17px}
+.cal{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.cal div{border-radius:10px;padding:6px 2px;text-align:center;font-size:13px;border:1.5px dashed var(--line);color:var(--mute)}
+.cal div.ok{border:1.5px solid var(--grass);background:light-dark(#ebfbee,#16301f);color:var(--ink);font-weight:700}
+.cal div.due{border-color:var(--coral);color:var(--coral);font-weight:700}
+.cols{display:flex;align-items:flex-end;gap:10px;height:190px;overflow-x:auto;padding-top:22px;scroll-snap-type:x mandatory}
+.col{flex:0 0 52px;display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:12px;scroll-snap-align:end;position:relative}
+.col span{display:block}.col .tot{font-weight:700;font-size:12px;margin-bottom:2px}
+.col i{display:block;border-radius:4px;margin-top:2px}
+.col small{color:var(--mute);margin-top:4px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:4px}
+.cmp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.cmp div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 4px;font-size:13px}
+.cmp b{display:block;font-size:17px;white-space:nowrap}
+.up{color:var(--grass)}.down{color:var(--mute)}
+.hrow{display:grid;grid-template-columns:5.5em minmax(0,1fr) 4.5em;gap:8px;align-items:center;font-size:14px;padding:3px 0}
+.hrow .bar{margin:0;height:12px}
+.hrow .bar i{background:var(--coral)}
+.pv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--grass);border-radius:16px;padding:6px 6px 10px;color:#fff;text-align:center}
+.pv svg{width:100%;height:130px;display:block}.pv b{display:block;font-size:18px;white-space:nowrap}.pv small{font-size:12px;opacity:.95}
+.rng{width:100%;height:44px;accent-color:var(--grass)}
+.rlab{display:flex;justify-content:space-between;font-size:14px;color:var(--mute)}
+.gate{max-width:420px;margin:0 auto;padding:calc(40px + env(safe-area-inset-top)) 20px 40px;display:grid;gap:14px;text-align:center}
+.gate h1{font-size:26px;margin:0}.gate svg{width:140px;height:180px;margin:0 auto;display:block}
+.gate input{font-size:17px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);min-height:48px;width:100%}
+.netbar{position:sticky;top:0;z-index:15;background:var(--sun);color:#3d2c00;font-size:14px;padding:8px 16px;text-align:center}
+@media(min-width:900px){.tree svg{height:250px}.orchard{--skyH:249px}.tree b{font-size:34px}}
+.req{font-size:13px;border-radius:99px;padding:2px 10px;white-space:nowrap;background:var(--line)}
+.req.ok{background:light-dark(#d3f9d8,#1d4a28)}.req.no{background:light-dark(#ffe3e3,#4a1d1d)}
+</style>
+</head>
+<body>
+<div id="net" class="netbar" hidden></div>
+<div id="app"></div>
+<script id="state" type="application/json">{"rev":1,"trees":{"free":0,"wish":0,"locked":0},"ratio":{"free":50,"wish":30,"locked":20},"wish":{"name":"","goal":0},"pool":[],"allow":{"amt":300,"given":{}},"lock":{"start":"2026-01-01","y":4,"m":0},"interest":{"rates":{"free":0,"wish":2,"locked":1},"last":null},"game":{"bal":0,"unit":30,"exch":{"pts":30},"timer":null,"lastEnd":0,"week":{}},"contract":{"title":"期中考合約","tiers":[{"r":"第 1 名","a":1000},{"r":"第 2 名","a":500},{"r":"第 3 名","a":300},{"r":"第 4 名","a":100}],"hit":null},"req":[],"mon":{},"log":[],"pin":"0000"}</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<script id="main">
+{
+let skew=0;const NOW=()=>Date.now()+skew;
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pt=n=>Number(n||0).toLocaleString('zh-TW')+' 點';
+const NAMES={free:'自由樹',wish:'希望樹',locked:'不動樹'};
+const TC={free:'#F59F00',wish:'#F06595',locked:'#7048E8'};
+const K3=['free','wish','locked'];
+const I=(v,lo,hi,d=0)=>{const n=Math.round(Number(v));return Number.isFinite(n)?Math.min(hi,Math.max(lo,n)):d};
+const F=(v,lo,hi,d=0)=>{const n=Number(v);return Number.isFinite(n)?Math.min(hi,Math.max(lo,n)):d};
+const Str=(v,n=50)=>String(v??'').slice(0,n);
+const reM=/^\d{4}-\d{2}$/,reD=/^\d{4}-\d{2}-\d{2}$/,reId=/^[A-Za-z0-9]{1,40}$/;
+const T3=o=>({free:I(o&&o.free,0,1e6),wish:I(o&&o.wish,0,1e6),locked:I(o&&o.locked,0,1e6)});
+function sanitize(o){
+  o=o&&typeof o==='object'?o:{};const g=o.game||{},r=o.ratio||{},A=x=>Array.isArray(x)?x:[];
+  let ratio={free:I(r.free,0,100,50),wish:I(r.wish,0,100,30),locked:I(r.locked,0,100,20)};if(ratio.free+ratio.wish+ratio.locked!==100)ratio={free:50,wish:30,locked:20};
+  const given={};for(const[k,v]of Object.entries((o.allow&&o.allow.given)||{}))if(reM.test(k)&&reD.test(String(v)))given[k]=String(v);
+  const week={};for(const[k,v]of Object.entries(g.week||{}))if(reD.test(k))week[k]=I(v,0,100000);
+  const mon={};for(const[k,v]of Object.entries(o.mon||{}))if(reM.test(k)&&v&&typeof v==='object'){const n=v.inc||{},t=v.int||{};mon[k]={bal:T3(v.bal),inc:{allow:I(n.allow,0,1e6),bonus:I(n.bonus,0,1e6),contract:I(n.contract,0,1e6)},int:{wish:I(t.wish,0,1e6),locked:I(t.locked,0,1e6)},spend:I(v.spend,0,1e6),exch:I(v.exch,0,1e6),play:I(v.play,0,1e6)}}
+  const tm=g.timer&&typeof g.timer==='object'?{start:F(g.timer.start,0,9e15),end:F(g.timer.end,0,9e15),mins:I(g.timer.mins,1,600,30)}:null;
+  const lk=o.lock&&reD.test(String(o.lock.start))?{start:String(o.lock.start),y:I(o.lock.y,0,30),m:I(o.lock.m,0,11)}:null;
+  const it=o.interest||{},ir=it.rates||{},c=o.contract||{};
+  const tiers=A(c.tiers).slice(0,10).map(t=>({r:Str(t&&t.r,20),a:I(t&&t.a,0,1e6)})).filter(t=>t.r);
+  const out={rev:I(o.rev,0,1e12),trees:T3(o.trees),ratio,
+    wish:{name:Str(o.wish&&o.wish.name,30),goal:I(o.wish&&o.wish.goal,0,1e6)},
+    pool:A(o.pool).slice(0,50).filter(p=>p&&reId.test(String(p.id))).map(p=>({id:String(p.id),label:Str(p.label,50),amt:I(p.amt,0,1e6),src:['allow','bonus','contract'].includes(p.src)?p.src:'bonus'})),
+    allow:{amt:I(o.allow&&o.allow.amt,0,100000,300),given},lock:lk,
+    interest:{rates:{free:F(ir.free,0,10),wish:F(ir.wish,0,10,2),locked:F(ir.locked,0,10,1)},last:reM.test(String(it.last))?String(it.last):null},
+    game:{bal:I(g.bal,0,100000),unit:30,exch:{pts:I(g.exch&&g.exch.pts,1,10000,30)},timer:tm&&tm.end>tm.start?tm:null,lastEnd:F(g.lastEnd,0,9e15),week},
+    contract:{title:Str(c.title,30)||'合約',tiers,hit:tiers.some(t=>t.r===c.hit)?String(c.hit):null},
+    req:A(o.req).slice(0,20).filter(x=>x&&reId.test(String(x.id))).map(x=>({id:String(x.id),amt:I(x.amt,0,1e6),why:Str(x.why,50),st:['pending','ok','no'].includes(x.st)?x.st:'no',t:F(x.t,0,9e15)})),
+    mon,log:A(o.log).slice(0,200).map(l=>({t:F(l&&l.t,0,9e15),txt:Str(l&&l.txt,200)}))};
+  if(o.pinH&&/^[0-9a-f]{64}$/.test(String(o.pinH.h))&&/^[0-9a-f]{16}$/.test(String(o.pinH.s)))out.pinH={s:String(o.pinH.s),h:String(o.pinH.h)};else out.pin=Str(o.pin==null?'0000':o.pin,20);
+  return out;
+}
+let S;try{S=sanitize(JSON.parse(document.getElementById('state').textContent))}catch(e){S=sanitize({})}
+let tab='trees',parent=false,readOnly=false,timerT=null,pubT=null,warned=0,lastAct=NOW(),lastBtn={};
+const IDLE=180000;
+try{const ts=+sessionStorage.getItem('tb-parent');if(ts>0&&NOW()-ts<IDLE){parent=true;lastAct=ts}}catch(e){}
+function setParent(v){parent=v;lastAct=NOW();try{v?sessionStorage.setItem('tb-parent',String(lastAct)):sessionStorage.removeItem('tb-parent')}catch(x){}}
+function touch(){lastAct=NOW();if(parent)try{sessionStorage.setItem('tb-parent',String(lastAct))}catch(x){}}
+document.addEventListener('pointerdown',touch,true);document.addEventListener('keydown',touch,true);
+setInterval(()=>{if(parent&&NOW()-lastAct>IDLE){setParent(false);document.querySelectorAll('.modal').forEach(m=>m.remove());render();toast('閒置 3 分鐘，已自動登出家長模式')}},10000);
+let memLock={};
+const lockGet=()=>{try{return JSON.parse(localStorage.getItem('tb-lock')||'{}')||{}}catch(e){return memLock}};
+const lockSet=v=>{memLock=v;try{localStorage.setItem('tb-lock',JSON.stringify(v))}catch(e){}};
+async function hashPin(p,salt){const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+':'+p));return [...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,'0')).join('')}
+async function checkPin(p){if(S.pinH){try{return(await hashPin(p,S.pinH.s))===S.pinH.h}catch(e){return false}}return p===String(S.pin)}
+async function setPinValue(p){try{const salt=[...crypto.getRandomValues(new Uint8Array(8))].map(b=>b.toString(16).padStart(2,'0')).join('');S.pinH={s:salt,h:await hashPin(p,salt)};delete S.pin}catch(e){S.pin=p;delete S.pinH}}
+const pinDefault=()=>!S.pinH&&String(S.pin)==='0000';
+const clockBad=()=>S.log.length>0&&NOW()<Math.max(...S.log.slice(0,20).map(l=>l.t))-300000;
+try{if(['trees','trend','game','deal','log','set'].includes(location.hash.slice(1)))tab=location.hash.slice(1)}catch(e){}
+
+const ym=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+const now=()=>new Date(NOW());
+const curM=()=>ym(now());
+function M(k=curM()){if(!S.mon[k]){S.mon[k]={bal:{...S.trees},inc:{allow:0,bonus:0,contract:0},int:{wish:0,locked:0},spend:0,exch:0,play:0}}return S.mon[k]}
+function wkKey(d=now()){const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return ym(x)+'-'+String(x.getDate()).padStart(2,'0')}
+function unlockAt(){if(!S.lock)return null;const d=new Date(S.lock.start+'T00:00:00');d.setMonth(d.getMonth()+S.lock.y*12+S.lock.m);return d}
+const unlocked=()=>{const d=unlockAt();return !!d&&NOW()>=d.getTime()};
+function lockText(){const d=unlockAt();if(!d)return'未設定解鎖日，永久鎖定';if(unlocked())return'已解鎖（'+d.toLocaleDateString('zh-TW')+' 起）';const n=now();let mo=(d.getFullYear()-n.getFullYear())*12+d.getMonth()-n.getMonth();if(d.getDate()<n.getDate())mo--;mo=Math.max(0,mo);const y=Math.floor(mo/12),m=mo%12;return d.toLocaleDateString('zh-TW')+' 解鎖，還有'+(y?y+' 年':'')+(m?m+' 個月':'')+(!y&&!m?'不到 1 個月':'')}
+const lockPct=()=>{const d=unlockAt();if(!d)return 0;const s=new Date(S.lock.start+'T00:00:00');return Math.min(100,Math.max(0,(NOW()-s)/(d-s)*100))};
+const rates=()=>S.interest.rates;
+const intPreview=()=>{const o={};for(const k of K3)if(rates()[k]>0)o[k]=Math.round(S.trees[k]*rates()[k]/100);return o};
+const intDue=()=>intMonths().length>0;
+const START='2026-11';
+function monthsFrom(a,b){const o=[];let [y,m]=a.split('-').map(Number);while(true){const k=y+'-'+String(m).padStart(2,'0');if(k>b)break;o.push(k);m++;if(m>12){m=1;y++}}return o}
+const nextM=k=>{let [y,m]=k.split('-').map(Number);m++;if(m>12){m=1;y++}return y+'-'+String(m).padStart(2,'0')};
+const allowList=()=>monthsFrom(START,curM()).filter(k=>!S.allow.given[k]);
+const allowDue=()=>allowList().length>0;
+const intMonths=()=>Object.keys(intPreview()).length?(S.interest.last?monthsFrom(nextM(S.interest.last),curM()):[curM()]):[];
+const poolTotal=()=>S.pool.reduce((a,p)=>a+Number(p.amt||0),0);
+const injectLate=()=>S.pool.length>0&&now().getDate()>5;
+const pending=()=>S.req.filter(r=>r.st==='pending');
+function splitOf(t){const f=Math.round(t*S.ratio.free/100),w=Math.round(t*S.ratio.wish/100);return{free:f,wish:w,locked:t-f-w}}
+function alerts(){const a=[];if(clockBad())a.push(['fixClock','這台裝置的時間比最近的紀錄還早，可能被調過。確認時間正確後按處理']);if(pinDefault())a.push(['setPin','還在用預設密碼 0000，請改掉']);if(allowDue())a.push(['claimAllow',allowList().map(k=>+k.slice(5)+' 月').join('、')+`零用錢還沒領取（每月 ${pt(S.allow.amt)}）`]);if(injectLate())a.push(['distribute',`能量池還有 ${pt(poolTotal())}，已超過 5 號還沒注入`]);if(intDue())a.push(['payInt',intMonths().length>1?`有 ${intMonths().length} 個月的利息還沒發放`:'本月利息還沒發放']);for(const r of pending())a.push(['tabTrees',`申請用希望樹 ${pt(r.amt)}：${r.why}`]);return a}
+
+let ready=false,fb=null,docRef=null,unsub=null,srvRev=0,writing=false,dirty=false,retryT=null;
+const SEED=(()=>{try{return JSON.parse(document.getElementById('state').textContent)}catch(e){return{}}})();
+function gate(h){ready=false;$('#app').innerHTML=`<div class="gate">${h}</div>`}
+function setNet(t){const n=$('#net');if(!n)return;n.textContent=t;n.hidden=!t}
+function cache(){try{localStorage.setItem('treebank',JSON.stringify({uid:fb&&fb.uid,srvRev,S}))}catch(e){}}
+function readCache(){try{return JSON.parse(localStorage.getItem('treebank')||'null')}catch(e){return null}}
+function save(msg){
+  S.rev=(S.rev||0)+1;M().bal={...S.trees};
+  const ks=Object.keys(S.game.week).sort();while(ks.length>12)delete S.game.week[ks.shift()];
+  render();if(msg)toast(msg);
+  cache();persist();
+}
+async function persist(){
+  if(!docRef)return;
+  if(writing){dirty=true;return}
+  writing=true;dirty=false;clearTimeout(retryT);
+  const base=srvRev,data=JSON.stringify(S);
+  try{
+    await fb.db.runTransaction(async tx=>{const snap=await tx.get(docRef);const cur=snap.exists?(snap.data().rev||0):0;
+      if(cur!==base){const e=new Error('conflict');e.code='conflict';throw e}
+      tx.set(docRef,{state:data,rev:base+1,updatedAt:firebase.firestore.FieldValue.serverTimestamp()})});
+    srvRev=base+1;cache();setNet('');
+  }catch(e){
+    const c=(e&&e.code)||'';
+    if(c==='conflict'){dirty=false;writing=false;toast('另一台裝置剛更新過，已換成最新資料，請再做一次');await reloadServer();return}
+    if(c==='unavailable'||c==='deadline-exceeded'||!navigator.onLine){writing=false;dirty=false;setNet('離線中：剛才的變更還沒存到雲端，連上網路後會自動上傳');retryT=setTimeout(persist,15000);return}
+    toast('儲存失敗（'+c+'），請稍後再試');
+  }
+  writing=false;if(dirty)persist();
+}
+function applySnap(snap){if(!snap||!snap.exists)return false;const d=snap.data();let n;try{n=sanitize(JSON.parse(d.state))}catch(e){return false}
+  S=n;srvRev=I(d.rev,0,1e12);cache();ready=true;render();return true}
+async function reloadServer(){try{applySnap(await docRef.get({source:'server'}))}catch(e){try{applySnap(await docRef.get())}catch(x){}}}
+async function seed(){S=sanitize(SEED);
+  try{await fb.db.runTransaction(async tx=>{const snap=await tx.get(docRef);if(snap.exists)return;tx.set(docRef,{state:JSON.stringify(S),rev:1,updatedAt:firebase.firestore.FieldValue.serverTimestamp()})});await reloadServer()}
+  catch(e){gate(`<h1>小樹銀行</h1><p class="err">第一次建立資料失敗（${esc((e&&e.code)||'錯誤')}）。請檢查 Firestore 安全規則有沒有貼上，然後重新整理。</p>`)}}
+async function syncClock(){if(!fb||!fb.uid)return;try{const ref=fb.db.doc(`families/${fb.uid}/meta/clock`);await ref.set({t:firebase.firestore.FieldValue.serverTimestamp()});
+  const s=await ref.get({source:'server'});const t=s.data()&&s.data().t;if(t&&t.toMillis)skew=t.toMillis()-Date['now']()}catch(e){}}
+function loginScreen(){
+  gate(`${treeSVG('wish',1800,3,4)}<h1>小樹銀行・我的果園</h1><p class="note" style="margin:0">請輸入「家庭帳號」登入。每台裝置只需要登入一次。</p>
+  <input id="em" type="email" autocomplete="username" placeholder="家庭帳號 Email" autocapitalize="off">
+  <input id="pw" type="password" autocomplete="current-password" placeholder="密碼">
+  <p class="err" id="lerr"></p><button class="pri" id="lgo">登入</button>`);
+  const go=()=>{const em=$('#em').value.trim(),pw=$('#pw').value,er=$('#lerr');if(!em||!pw){er.textContent='請輸入帳號和密碼';return}
+    er.textContent='登入中…';fb.auth.signInWithEmailAndPassword(em,pw).catch(e=>{const c=(e&&e.code)||'';
+      er.textContent=/invalid-credential|wrong-password|user-not-found|invalid-email|invalid-login/.test(c)?'帳號或密碼不對':/too-many-requests/.test(c)?'嘗試太多次，請稍後再試':/network/.test(c)?'網路連不上，請確認 Wi-Fi':'登入失敗：'+c})};
+  $('#lgo').onclick=go;$('#pw').onkeydown=e=>{if(e.key==='Enter')go()};
+}
+function boot(){
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+  const cfg=window.FIREBASE_CONFIG;
+  if(!window.firebase){const c=readCache();if(c&&c.S){S=sanitize(c.S);srvRev=c.srvRev||0;readOnly=true;ready=true;render();setNet('離線中：只能查看，連上網路後才能操作');return}
+    gate('<h1>小樹銀行</h1><p>第一次開啟需要連上網路。</p>');return}
+  if(!cfg||!cfg.apiKey||/請填/.test(cfg.apiKey)){gate('<h1>小樹銀行</h1><p>還沒設定 Firebase。請照設定步驟，把 config.js 裡的設定填好。</p>');return}
+  firebase.initializeApp(cfg);
+  const db=firebase.firestore();db.enablePersistence({synchronizeTabs:true}).catch(()=>{});
+  const auth=firebase.auth();
+  auth.onAuthStateChanged(u=>{
+    if(unsub){unsub();unsub=null}
+    if(!u){fb={auth,db,uid:null};docRef=null;setParent(false);loginScreen();return}
+    fb={auth,db,uid:u.uid};docRef=db.doc(`families/${u.uid}`);srvRev=0;
+    const c=readCache();if(c&&c.uid===u.uid&&c.S){S=sanitize(c.S);srvRev=c.srvRev||0;ready=true;render()}else gate('<h1>小樹銀行</h1><p>載入中…</p>');
+    syncClock();
+    unsub=docRef.onSnapshot(snap=>{
+      if(!snap.exists){if(!snap.metadata.fromCache)seed();return}
+      if(snap.metadata.hasPendingWrites)return;
+      const r=I(snap.data().rev,0,1e12);if(!ready||(r>srvRev&&!writing))applySnap(snap)},
+      e=>{if(!ready)gate(`<h1>小樹銀行</h1><p class="err">讀取資料失敗（${esc((e&&e.code)||'錯誤')}）。請確認安全規則已經貼上。</p>`)});
+  });
+  addEventListener('online',()=>{setNet('');if(readOnly)location.reload();else persist()});
+  addEventListener('offline',()=>setNet('離線中：操作會先記在這台 iPad，連上網路後再同步'));
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){syncClock();if(ready)render()}});
+  setInterval(syncClock,300000);
+}
+function log(t){S.log.unshift({t:NOW(),txt:t});S.log=S.log.slice(0,200)}
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2400)}
+
+const STG=['幼苗','小樹','大樹','果樹','神木'];
+const stIdx=v=>v<100?0:v<500?1:v<1500?2:v<4000?3:4;
+const stage=v=>STG[stIdx(v)];
+const TD={
+ free:{cx:65,c:['#F59F00','#FFD43B','#B86E00'],trunk:'M60 232 Q57 200 62 184 Q50 170 41 160 L46 156 Q56 166 64 175 Q68 160 79 149 L83 153 Q72 168 70 184 Q73 205 72 232Z',
+  blobs:[[35,140,24,18],[95,138,24,18],[66,145,22,14],[48,104,18,15],[84,102,18,15],[65,118,28,22]],light:[[56,110,11,7],[26,134,9,6],[42,98,7,5],[86,132,9,6]],pts:[]},
+ wish:{cx:190,c:['#F06595','#FFC2D7','#A61E4D'],trunk:'M186 232 L187 182 L193 182 L194 232Z',extra:'<path d="M190 70 L190 54 M190 60 L196 54" stroke="#8c5a2b" stroke-width="2.5" fill="none" stroke-linecap="round"/>',
+  tiers:['M150 175 Q148 150 170 140 Q190 128 210 140 Q232 150 230 175 Q214 186 190 184 Q166 186 150 175Z','M160 140 Q160 118 178 108 Q190 100 202 108 Q220 118 220 140 Q206 150 190 148 Q174 150 160 140Z','M172 108 Q174 86 190 66 Q206 86 208 108 Q198 116 190 115 Q182 116 172 108Z'],
+  light:[[172,152,10,6],[178,120,8,5],[184,88,5,7]],
+  pts:[[168,168],[214,133],[206,162],[198,124],[176,150],[190,100],[214,170],[180,122],[192,82],[160,162],[222,152],[188,138]],
+  orchid:['#FFC2D7','#F783AC','#A61E4D'],fruit:'orange'},
+ locked:{cx:315,c:['#7048E8','#B197FC','#3B2A99'],trunk:'M303 232 Q305 212 307 198 L323 198 Q325 212 327 232Z',extra:'<path d="M303 230 Q294 228 287 233 M327 230 Q336 228 343 233" stroke="#8c5a2b" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M310 200 Q300 186 290 182 M320 200 Q330 182 340 178 M314 198 Q312 170 302 160 M316 196 Q322 168 334 156" stroke="#8c5a2b" stroke-width="3.5" fill="none" stroke-linecap="round"/>',
+  blobs:[[290,183,26,11],[340,181,24,11],[300,160,28,12],[334,156,22,11],[316,137,32,13]],light:[[282,179,10,4],[292,156,11,4],[306,132,13,4.5],[333,177,9,3.5]],
+  pts:[[298,164],[346,184],[328,134],[284,184],[316,140],[338,158],[306,158],[352,178],[276,180],[300,136],[318,186],[344,150]],
+  orchid:['#D0BFFF','#9775FA','#3B2A99'],fruit:'gold'}};
+function orchidSVG(x,y,o,sc=1.2){const st=`stroke="${o[2]}" stroke-width=".6"`;return `<g transform="translate(${x} ${y}) scale(${sc})"><ellipse cx="0" cy="-7" rx="3.5" ry="7" fill="${o[0]}" ${st}/><ellipse cx="-5.5" cy="5" rx="3" ry="6.5" transform="rotate(40 -5.5 5)" fill="${o[0]}" ${st}/><ellipse cx="5.5" cy="5" rx="3" ry="6.5" transform="rotate(-40 5.5 5)" fill="${o[0]}" ${st}/><ellipse cx="-7" cy="-1" rx="6.5" ry="5.5" fill="${o[1]}" ${st}/><ellipse cx="7" cy="-1" rx="6.5" ry="5.5" fill="${o[1]}" ${st}/><ellipse cx="0" cy="3.5" rx="2.6" ry="3.4" fill="${o[2]}"/><circle cx="0" cy="-1" r="1.6" fill="#FFD43B"/></g>`}
+function fruitSVG(x,y,type){return type==='orange'?`<circle cx="${x}" cy="${y}" r="7.5" fill="#FD7E14" stroke="#fff" stroke-width="1.5"/><path d="M${x} ${y-7.5} q5 -6 10 -4 q-4 4 -8 3Z" fill="#2b8a3e"/>`:`<circle cx="${x}" cy="${y}" r="7.5" fill="#FCC419" stroke="#B08900" stroke-width="1.5"/><circle cx="${x}" cy="${y}" r="3.8" fill="none" stroke="#B08900" stroke-width="1"/>`}
+const intTotal=k=>Object.values(S.mon).reduce((a,m)=>a+((m.int&&m.int[k])||0),0);
+const fruitN=k=>TD[k].fruit?Math.min(12,Math.floor(intTotal(k)/10)):0;
+const flowerN=k=>{if(!TD[k].orchid||!intDue())return 0;const v=intPreview()[k]||0;return v>0?Math.min(6,Math.ceil(v/5)):0};
+function treeSVG(kind,val,fl=0,fr=0){
+  const D=TD[kind],st=stIdx(val),[cm,cl,cd]=D.c,cx=D.cx;
+  if(st===0){const h=18+Math.sqrt(Math.max(val,0))*2.2;return `<svg viewBox="0 0 120 160" role="img" aria-label="${NAMES[kind]} 幼苗"><ellipse cx="60" cy="156" rx="16" ry="3" fill="rgba(0,0,0,.18)"/><path d="M60 156 Q58 ${156-h/2} 60 ${156-h}" stroke="#2b8a3e" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="51" cy="${156-h}" rx="9" ry="5" transform="rotate(-25 51 ${156-h})" fill="${cm}" stroke="${cd}" stroke-width="1"/><ellipse cx="69" cy="${158-h}" rx="9" ry="5" transform="rotate(25 69 ${158-h})" fill="${cm}" stroke="${cd}" stroke-width="1"/></svg>`}
+  const sc=.55+.30*Math.min(1,Math.sqrt(Math.max(0,val-100)/3900));
+  const ell=(a,f,o='')=>a.map(e=>`<ellipse cx="${e[0]}" cy="${e[1]}" rx="${e[2]}" ry="${e[3]}" ${o}/>`).join('');
+  const crown=D.tiers?D.tiers.map(d=>`<path d="${d}"/>`).join(''):ell(D.blobs);
+  const P=D.pts,nfr=Math.min(fr,P.length),nfl=Math.min(fl,P.length-nfr);
+  let g=`<ellipse cx="${cx}" cy="232" rx="${kind==='locked'?46:40}" ry="5" fill="rgba(0,0,0,.18)"/>`;
+  if(st>=4&&kind!=='locked')g+=`<path d="M${cx-5} 231 Q${cx-15} 229 ${cx-24} 235 M${cx+5} 231 Q${cx+15} 229 ${cx+24} 235" stroke="#8c5a2b" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  g+=`<path d="${D.trunk}" fill="#8c5a2b"/>${D.extra||''}`;
+  if(st>=3)g+=`<path d="M${cx-2} 222 q3 -6 0 -12 M${cx+3} 206 q-3 -5 0 -10" stroke="#5c3a1a" stroke-width="1.5" fill="none"/>`;
+  g+=`<g fill="${cd}" transform="translate(3 3)">${crown}</g><g fill="${cm}" stroke="${cd}" stroke-width="1.5">${crown}</g><g fill="${cl}">${ell(D.light)}</g>`;
+  for(let i=0;i<nfr;i++)g+=fruitSVG(P[i][0],P[i][1],D.fruit);
+  for(let i=0;i<nfl;i++)g+=orchidSVG(P[nfr+i][0],P[nfr+i][1],D.orchid);
+  if(st>=4)g+=`<path d="M${cx+22} 64 q6 -6 12 0 q6 -6 12 0" stroke="#343a40" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+  return `<svg viewBox="0 0 120 160" role="img" aria-label="${NAMES[kind]} ${STG[st]}${nfl?'，開了 '+nfl+' 朵蘭花':''}${nfr?'，結了 '+nfr+' 顆果實':''}"><g transform="translate(60 156) scale(${sc.toFixed(3)}) translate(${-cx} -232)">${g}</g></svg>`;
+}
+
+function viewTrees(){
+  const T=S.trees,tot=poolTotal(),sp=splitOf(tot),mo=now().getMonth()+1,given=S.allow.given[curM()];
+  let h=`<div class="stamp"><b>${given?'✓':'○'}</b><div><b>${mo} 月零用錢 ${given?'已入帳 '+given.slice(5).replace('-','/'):'待領取'}</b><div class="note" style="margin:0">每月 1 號固定 ${pt(S.allow.amt)}，進能量池</div></div>${given||readOnly||(!parent&&allowList().length!==1)?'':'<button class="pri" id="claimAllow" style="margin-inline-start:auto">領取</button>'}</div>`;
+  h+=`<div class="card"><h2>能量池 <span>待分配 ${pt(tot)}</span></h2>
+  ${S.pool.length?S.pool.map(p=>`<div class="row"><span>${esc(p.label)}</span><span class="amt">${pt(p.amt)}${parent?` <button data-delpool="${esc(p.id)}" aria-label="刪除" style="min-height:32px;padding:2px 10px">×</button>`:''}</span></div>`).join(''):'<p class="empty">能量池是空的。收入會先存在這裡，每月 5 號前由爸媽注入三棵樹。</p>'}
+  ${tot?`<div class="split">${K3.map(k=>`<div>${NAMES[k]}<b>+${pt(sp[k])}</b></div>`).join('')}</div>`:''}
+  ${parent?`<div class="btns"><button id="addIncome">＋ 額外鼓勵</button><button class="pri" id="distribute" ${tot?'':'disabled'}>注入三棵樹</button></div>`:''}</div>`;
+  const pct=S.wish.goal?Math.min(100,T.wish/S.wish.goal*100):0;
+  h+=`<div class="card"><h2>希望樹 <span>每 100 點，每月送你 ${rates().wish} 點</span></h2>
+  <div class="row"><span>${S.wish.goal?'心願：'+esc(S.wish.name):'心願還沒設定'}</span><span class="amt">${pt(T.wish)}${S.wish.goal?' / '+pt(S.wish.goal):''}</span></div>
+  ${S.wish.goal?`<div class="bar"><i style="width:${pct}%"></i></div>`:''}
+  ${S.req.slice(0,3).map(r=>`<div class="row"><span>申請 ${pt(r.amt)}：${esc(r.why)}</span><span>${r.st==='pending'&&parent?`<button class="pri" data-ok="${esc(r.id)}" style="min-height:36px">核准</button> <button data-no="${esc(r.id)}" style="min-height:36px">不核准</button>`:`<span class="req ${r.st}">${{pending:'申請中',ok:'已核准・已入帳',no:'沒有核准'}[r.st]}</span>`}</span></div>`).join('')}
+  ${readOnly?'':`<div class="btns"><button id="setWish">設定心願</button><button id="reqWish" ${T.wish>0&&!pending().length?'':'disabled'}>申請用希望樹</button></div>`}
+  <p class="note">真實銀行的利息比這低很多，這是家裡給你的特別獎勵：錢放著不領，樹就會自己長大。</p><p class="note">樹上的蝴蝶蘭（花語：幸福飛來）＝這個月還沒發的利息，每 5 點開一朵；爸媽發放後，花會變成果實留在樹上，每累積 10 點利息結一顆（希望樹結橘子、不動樹結金果）。</p></div>`;
+  h+=`<div class="card"><h2>不動樹 <span>每 100 點，每月送你 ${rates().locked} 點</span></h2><div class="row"><span>${esc(lockText())}</span><span class="amt">${pt(T.locked)}</span></div><div class="bar"><i style="width:${lockPct()}%;background:#7048E8"></i></div></div>`;
+  h+=`<div class="card"><h2>自由樹 <span>可以花，也可以換休閒時間</span></h2><div class="row"><span>可換 ${Math.floor(T.free/S.game.exch.pts)} 次 ${S.game.unit} 分鐘休閒時間</span><span class="amt">${pt(T.free)}</span></div>
+  ${parent?`<div class="btns"><button id="spend">記一筆支出</button><button class="pri" id="payInt" ${intDue()?'':'disabled'}>發放本月利息</button></div>`:''}
+  ${parent?`<p class="note">本月利息預估：${Object.entries(intPreview()).map(([k,v])=>NAMES[k]+' +'+v).join('、')||'無'}${intDue()?`（還沒發${intMonths().length>1?'，共 '+intMonths().length+' 個月會一起補發':''}）`:'（已發放）'}</p>`:''}</div>`;
+  return h;
+}
+
+function viewTrend(){
+  const first=Object.keys(S.mon).sort()[0]||curM(),all=monthsFrom(first,curM());let prev=null;const MON={};for(const k of all){MON[k]=S.mon[k]||{bal:prev?{...prev.bal}:{...S.trees},int:{wish:0,locked:0}};prev=MON[k]}MON[curM()]={...MON[curM()],bal:{...S.trees}};
+  const last=all.slice(-12),c=S.mon[curM()]||{exch:0,play:0,inc:{allow:0,bonus:0,contract:0}},pk=all[all.length-2],p=pk?MON[pk].bal:null;
+  let h=`<div class="card"><h2>本月成績卡 <span>${curM().replace('-',' 年 ')} 月</span></h2><div class="cmp">${K3.map(k=>{const d=p?S.trees[k]-p[k]:null;return `<div>${NAMES[k]}<b>${pt(S.trees[k])}</b>${d===null?'<span class="down">第一個月</span>':d>=0?`<span class="up">▲ 比上月 +${d}</span>`:`<span class="down">這個月用掉了 ${-d}</span>`}</div>`}).join('')}</div></div>`;
+  const mx=Math.max(1,...last.map(k=>K3.reduce((a,t)=>a+MON[k].bal[t],0)));
+  h+=`<div class="card"><h2>三棵樹每月趨勢 <span>月底餘額</span></h2><div class="cols" id="cols">${last.map(k=>{const b=MON[k].bal,tot=K3.reduce((a,t)=>a+b[t],0);return `<div class="col"><span class="tot">${tot.toLocaleString('zh-TW')}</span>${['locked','wish','free'].map(t=>`<i style="height:${b[t]/mx*140}px;background:${TC[t]}" title="${NAMES[t]} ${b[t]}"></i>`).join('')}<small>${+k.slice(5)} 月</small></div>`}).join('')}</div>
+  <div class="legend">${K3.map(t=>`<span><i style="background:${TC[t]}"></i>${NAMES[t]}</span>`).join('')}</div>${last.length<2?'<p class="note">從 2026 年 11 月開始記錄，每過一個月就會多一根。</p>':''}</div>`;
+  const im=Math.max(1,...last.map(k=>MON[k].int.wish+MON[k].int.locked));
+  h+=`<div class="card"><h2>利息金幣 <span>每月樹送你的點數</span></h2><div class="cols">${last.map(k=>{const n=MON[k].int;return `<div class="col"><span class="tot">+${n.wish+n.locked}</span><i style="height:${n.locked/im*140}px;background:${TC.locked}"></i><i style="height:${n.wish/im*140}px;background:${TC.wish}"></i><small>${+k.slice(5)} 月</small></div>`}).join('')}</div>
+  <div class="legend"><span><i style="background:${TC.wish}"></i>希望樹 ${rates().wish}%</span><span><i style="background:${TC.locked}"></i>不動樹 ${rates().locked}%</span></div></div>`;
+  const y=now().getFullYear();
+  h+=`<div class="card"><h2>零用錢月曆 <span>${y} 年・每月 1 號 ${pt(S.allow.amt)}</span></h2><div class="cal">${Array.from({length:12},(_,i)=>{const k=y+'-'+String(i+1).padStart(2,'0'),g=S.allow.given[k];return `<div class="${g?'ok':k===curM()?'due':''}">${i+1} 月<br>${g?'✓'+S.allow.amt:k===curM()?'待領':k<START?'—':''}</div>`}).join('')}</div></div>`;
+  const wk=Object.keys(S.game.week).sort().slice(-6),wm=Math.max(30,...wk.map(k=>S.game.week[k]));
+  h+=`<div class="card"><h2>每週休閒時間 <span>本週 ${S.game.week[wkKey()]||0} 分鐘</span></h2>${wk.length?wk.map(k=>`<div class="hrow"><span>${+k.slice(5,7)}/${+k.slice(8)} 那週</span><div class="bar"><i style="width:${S.game.week[k]/wm*100}%"></i></div><span class="amt">${S.game.week[k]} 分</span></div>`).join(''):'<p class="empty">還沒有休閒時間的紀錄</p>'}
+  <p class="note">本月：換休閒時間用了 ${pt(c.exch)}，玩了 ${c.play} 分鐘；收入 零用 ${c.inc.allow}、鼓勵 ${c.inc.bonus}、合約 ${c.inc.contract}。</p></div>`;
+  return h;
+}
+
+function viewGame(){
+  const U=S.game.unit,tm=S.game.timer,running=tm&&tm.end>NOW(),P=S.game.exch.pts;
+  return `<div class="card" style="text-align:center"><h2>休閒時間 <span>${running?'正在玩':'可用時間'}</span></h2>
+  <div class="clock${running?' run':''}"><div><b id="clk">${running?fmt(tm.end-NOW()):S.game.bal}</b><small>${running?'剩餘時間':'分鐘'}</small></div></div>
+  ${running?`<button class="hot" id="stop">提早結束（剩下的時間退回）</button>`:
+    S.game.bal>=U&&!readOnly?`<p style="margin:4px 0 8px">要玩多久？（每次 ${U} 分鐘為單位）</p><div class="chips">${[1,2,3,4].map(n=>n*U).filter(m=>m<=S.game.bal).map(m=>`<button class="hot" data-play="${m}">${m} 分</button>`).join('')}</div>`:`<p class="note">再 ${U-S.game.bal} 分鐘就能玩 ${U} 分鐘，用自由樹換吧！</p>`}
+  <p class="note">每連續玩 30 分鐘，會提醒你休息 10 分鐘。</p></div>
+  <div class="card"><h2>用自由樹換時間 <span>${P} 點 = ${U} 分鐘</span></h2>
+  <div class="row"><span>自由樹 ${pt(S.trees.free)}</span><span class="amt">最多換 ${Math.floor(S.trees.free/P)*U} 分</span></div>
+  ${readOnly?'':`<div class="btns"><button class="pri" id="exch" ${S.trees.free>=P?'':'disabled'}>換時間</button>${parent?'<button id="adjGame">家長加減時間</button>':''}</div>`}</div>`;
+}
+
+function viewDeal(){
+  const c=S.contract;
+  return `<div class="card"><h2>${esc(c.title)} <span>${c.hit?'已達成：'+esc(c.hit):'進行中'}</span></h2>
+  ${c.tiers.map(t=>`<div class="row${c.hit===t.r?' hit':''}"><span>${esc(t.r)}${c.hit===t.r?' ★':''}</span><span class="amt">可得 ${pt(t.a)} ${parent&&!c.hit?`<button class="pri" data-hit="${esc(t.r)}" style="min-height:36px">達成</button>`:''}</span></div>`).join('')}
+  ${parent?`<div class="btns"><button id="editDeal">編輯合約</button>${c.hit?'<button id="resetDeal">開新合約</button>':''}</div>`:''}
+  <p class="note">達成後獎金會放進能量池，再由爸媽注入三棵樹。</p></div>`;
+}
+
+function render(){
+  if(!ready)return;
+  const tm=S.game.timer,running=tm&&tm.end>NOW(),al=parent?alerts():[];
+  const tabs=[['trees','三棵樹'],['trend','趨勢'],['game','休閒'],['deal','合約'],['log','紀錄']].concat(parent?[['set','設定']]:[]);
+  if(tab==='set'&&!parent)tab='trees';
+  let h=`<header><h1>小樹銀行・我的果園</h1><button id="pbtn">${parent?'家長模式 ✓ 登出':'家長登入'}${al.length?`<span class="badge">${al.length}</span>`:''}</button></header>
+  <section class="orchard">${K3.map(k=>`<div class="tree">${treeSVG(k,S.trees[k],flowerN(k),fruitN(k))}<b>${S.trees[k].toLocaleString('zh-TW')}</b><small>${NAMES[k]}・${stage(S.trees[k])}<br>${{free:'向日葵・快樂',wish:'櫻花・希望',locked:'桔梗・不變'}[k]}</small></div>`).join('')}</section>
+  <nav>${tabs.map(([k,n])=>`<button data-tab="${k}" aria-current="${tab===k}">${n}${k==='game'?`・${running?'計時中':S.game.bal+'分'}`:''}</button>`).join('')}</nav><main>`;
+  if(al.length&&tab==='trees')h+=`<div class="alert"><b>家長待辦</b>${al.map(a=>`<div class="row"><span>${esc(a[1])}</span>${a[0]!=='tabTrees'&&!readOnly?`<button class="pri" data-alert="${a[0]}" style="min-height:36px">處理</button>`:''}</div>`).join('')}</div>`;
+  h+={trees:viewTrees,trend:viewTrend,game:viewGame,deal:viewDeal}[tab]?.()||'';
+  if(tab==='log')h+=`<div class="card"><h2>紀錄</h2>${S.log.length?S.log.map(l=>`<div class="row"><span>${esc(l.txt)}</span><span class="amt" style="font-weight:400;color:var(--mute);font-size:13px">${new Date(l.t).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</span></div>`).join(''):'<p class="empty">還沒有紀錄</p>'}</div>`;
+  if(tab==='set')h+=`<div class="card"><h2>設定（家長）</h2>
+    <div class="row"><span>分配比例</span><span class="amt">${S.ratio.free} / ${S.ratio.wish} / ${S.ratio.locked}</span></div>
+    <div class="row"><span>每月零用錢</span><span class="amt">${pt(S.allow.amt)}</span></div>
+    <div class="row"><span>月利息</span><span class="amt">希望 ${rates().wish}%・不動 ${rates().locked}%${rates().free?'・自由 '+rates().free+'%':''}</span></div>
+    <div class="row"><span>換時間匯率</span><span class="amt">${S.game.exch.pts} 點 = ${S.game.unit} 分</span></div>
+    <div class="row"><span>不動樹解鎖</span><span class="amt">${unlockAt()?unlockAt().toLocaleDateString('zh-TW'):'永久鎖定'}</span></div>
+    <div class="btns"><button id="setMoney">比例・零用錢・利息・匯率</button><button id="setLock">不動樹解鎖日</button><button id="setBal">直接修正餘額</button><button id="setPin">改家長密碼</button><button id="backup">備份資料</button><button id="restore">還原備份</button><button id="signOutDev">登出這台裝置</button></div>
+    <p class="note">家長密碼只能防止小孩亂按，不算真正的安全保護。輸錯 5 次會鎖 5 分鐘；閒置 3 分鐘會自動登出。</p></div>`;
+  h+=`<p class="note" style="text-align:center">${readOnly?'檢視模式：變更不會被儲存。':'比例 50 / 30 / 20・1 點 = 1 元・'+S.game.exch.pts+' 點換 '+S.game.unit+' 分鐘'}</p></main>`;
+  $('#app').innerHTML=h;
+  const cl=$('#cols');if(cl)cl.scrollLeft=cl.scrollWidth;
+  clearInterval(timerT);
+  if(tm&&!running){S.game.lastEnd=tm.end;S.game.timer=null}
+  if(running){tm.start=tm.start||tm.end-tm.mins*60000;warned=Math.max(warned,Math.floor((NOW()-tm.start)/1800000));
+    timerT=setInterval(()=>{const t=S.game.timer;if(!t)return;const left=t.end-NOW();
+      if(left<=0){clearInterval(timerT);S.game.lastEnd=t.end;S.game.timer=null;log('休閒時間到');save('時間到！該休息囉');return}
+      const blk=Math.floor((NOW()-t.start)/1800000);if(blk>warned&&left>60000){warned=blk;ask('已經連續玩 30 分鐘了',[],()=>{},'起來動一動，讓眼睛休息 10 分鐘吧！（只是提醒，時間會繼續算）','好',true)}
+      const e=$('#clk');if(e)e.textContent=fmt(left)},1000)}
+}
+function fmt(ms){const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+
+function ask(title,fields,ok,desc,okText,noCancel){
+  const m=document.createElement('div');m.className='modal';
+  m.innerHTML=`<div class="form" role="dialog" aria-modal="true"><h3></h3><p class="note" style="margin:0"></p>${fields.map((f,i)=>`<label><span></span>${f.type==='select'?`<select id="f${i}">${f.opts.map(o=>`<option value="${esc(o[0])}">${esc(o[1])}</option>`).join('')}</select>`:f.type==='area'?`<textarea id="f${i}" rows="6"></textarea>`:`<input id="f${i}" type="${f.type==='number'?'text':f.type||'text'}" ${f.type==='number'?'inputmode="decimal" autocomplete="off"':f.type==='password'?'inputmode="numeric" autocomplete="off"':''}>`}</label>`).join('')}<p class="err"></p><div class="btns">${noCancel?'':'<button type="button" class="x">取消</button>'}<button type="button" class="pri"></button></div></div>`;
+  m.querySelector('h3').textContent=title;m.querySelector('.note').textContent=desc||'';m.querySelector('.pri').textContent=okText||'確定';
+  fields.forEach((f,i)=>{m.querySelectorAll('label>span')[i].textContent=f.label;if(f.value!==undefined)m.querySelector('#f'+i).value=f.value});
+  document.body.appendChild(m);(m.querySelector('#f0')||m.querySelector('.pri')).focus();
+  const x=m.querySelector('.x');if(x)x.onclick=()=>m.remove();
+  const ee=m.querySelector('.err');let busy=false;
+  const go=()=>{if(busy)return;const v=fields.map((f,i)=>{const x=m.querySelector('#f'+i).value;return f.type==='area'?x.trim():norm(x)});
+    const long=fields.findIndex((f,i)=>f.type!=='area'&&v[i].length>(f.max||50));if(long>=0){ee.textContent=`「${fields[long].label}」太長了（最多 ${fields[long].max||50} 字）`;return}
+    let er;try{er=ok(v)}catch(x){er='發生錯誤：'+x.message}
+    if(er&&typeof er.then==='function'){busy=true;er.then(x=>{busy=false;if(x)ee.textContent=x;else m.remove()},x=>{busy=false;ee.textContent='發生錯誤'});return}
+    if(er)ee.textContent=er;else m.remove()};
+  m.querySelector('.pri').onclick=go;
+  m.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'&&!e.isComposing){e.preventDefault();go()}if(e.key==='Escape'&&!noCancel)m.remove()});
+}
+const norm=v=>String(v).replace(/[\uFF01-\uFF5E]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/\u3000/g,' ').trim();
+const num=v=>{const n=Number(v);return Number.isFinite(n)&&Math.abs(n)<=100000?Math.round(n):NaN};
+function addPool(label,amt,src){S.pool.push({id:'p'+NOW()+Math.random().toString(36).slice(2,5),label,amt,src});M().inc[src]=(M().inc[src]||0)+amt}
+function startPlay(m){S.game.bal-=m;S.game.timer={start:NOW(),end:NOW()+m*60000,mins:m};warned=0;const w=wkKey();S.game.week[w]=(S.game.week[w]||0)+m;M().play+=m;log(`開始休閒時間 ${m} 分鐘`);save('開始計時，玩得開心！')}
+
+const act={
+  claimAllow(){const L=allowList();if(!L.length)return;if(!parent&&(L.length!==1||L[0]!==curM())){toast('有好幾個月要補領，請爸媽登入後處理');return}const d=now(),day=ym(d)+'-'+String(d.getDate()).padStart(2,'0');for(const k of L){S.allow.given[k]=day;addPool(`${+k.slice(5)} 月零用錢`,S.allow.amt,'allow');log(`${+k.slice(5)} 月零用錢 ${pt(S.allow.amt)} 入能量池`)}save(L.length>1?`補領 ${L.length} 個月零用錢 ✓`:'零用錢已入帳 ✓')},
+  exch(){const P=S.game.exch.pts,U=S.game.unit,max=Math.min(8,Math.floor(S.trees.free/P));if(!max)return;ask('用自由樹換休閒時間',[{label:`要換多少（每 ${U} 分鐘 ${P} 點）`,type:'select',opts:Array.from({length:max},(_,i)=>[String(i+1),`${(i+1)*U} 分鐘（${(i+1)*P} 點）`])}],v=>{const n=Number(v[0]);if(!(n>0)||n*P>S.trees.free)return'自由樹的點數不夠';S.trees.free-=n*P;S.game.bal+=n*U;M().exch+=n*P;log(`自由樹 ${pt(n*P)} 換休閒時間 ${n*U} 分鐘`);save(`+${n*U} 分鐘`)})},
+  setWish(){ask('設定心願',[{label:'心願是什麼',value:S.wish.name,max:30},{label:'需要多少點（0 = 先不設定）',type:'number',value:S.wish.goal}],v=>{const g=num(v[1]);if(!(g>=0))return'請填 0 以上的數字';if(g&&!v[0])return'請寫下心願';S.wish={name:g?v[0]:'',goal:g};log(g?`設定心願：${v[0]}（${pt(g)}）`:'清除心願');save('心願已更新')})},
+  reqWish(){ask('申請用希望樹',[{label:'要用多少點',type:'number'},{label:'要用來做什麼'}],v=>{const a=num(v[0]);if(!(a>0))return'點數要大於 0';if(a>S.trees.wish)return'希望樹的點數不夠';if(!v[1])return'請寫用途';S.req.unshift({id:'r'+NOW(),amt:a,why:v[1],st:'pending',t:NOW()});S.req=S.req.slice(0,20);log(`申請用希望樹 ${pt(a)}：${v[1]}`);save('已送出申請，等爸媽核准')})},
+  stop(){const t=S.game.timer;if(!t)return;if(NOW()-t.start<1500)return;const left=NOW()<t.start?0:Math.max(0,Math.min(t.mins,Math.round((t.end-NOW())/60000)));S.game.bal+=left;S.game.lastEnd=NOW();S.game.timer=null;const w=wkKey();S.game.week[w]=Math.max(0,(S.game.week[w]||0)-left);M().play=Math.max(0,M().play-left);log(`提早結束，退回 ${left} 分鐘`);save('已結束，剩下的時間存回去了')},
+};
+const pact={
+  distribute(){const t=poolTotal();if(!t)return;
+    const lk=Math.round(t*S.ratio.locked/100),R=t-lk;let fr=Math.round(t*S.ratio.free/100);
+    const m=document.createElement('div');m.className='modal';
+    m.innerHTML=`<div class="form" role="dialog" aria-modal="true"><h3>注入三棵樹：${pt(t)}</h3><p class="note" style="margin:0">拉動下面的滑桿，決定自由樹和希望樹各放多少；不動樹固定 ${S.ratio.locked}%。看看樹會長多大！</p><div class="pv" id="pv"></div><input type="range" class="rng" id="rng" min="0" max="${R}" step="5" value="${fr}" aria-label="自由樹與希望樹的分配"><div class="rlab"><span>多放自由樹</span><span>多放希望樹</span></div><div class="btns"><button type="button" id="rst">照比例 ${S.ratio.free}/${S.ratio.wish}/${S.ratio.locked}</button></div><div class="btns"><button type="button" class="x">取消</button><button type="button" class="pri">確定注入</button></div></div>`;
+    document.body.appendChild(m);
+    const pv=m.querySelector('#pv'),rg=m.querySelector('#rng');
+    const draw=()=>{const add={free:fr,wish:R-fr,locked:lk};pv.innerHTML=K3.map(k=>{const v=S.trees[k]+add[k],a=stage(S.trees[k]),b=stage(v);return `<div>${treeSVG(k,v,0,fruitN(k))}<b>${v.toLocaleString('zh-TW')}</b><small>${NAMES[k]} +${add[k]}<br>${a===b?b:a+' → '+b}</small></div>`}).join('')};
+    rg.value=String(R-fr);rg.oninput=()=>{fr=R-Number(rg.value);draw()};
+    m.querySelector('#rst').onclick=()=>{fr=Math.round(t*S.ratio.free/100);rg.value=String(R-fr);draw()};
+    m.querySelector('.x').onclick=()=>m.remove();
+    m.querySelector('.pri').onclick=()=>{const add={free:fr,wish:R-fr,locked:lk};for(const k of K3)S.trees[k]+=add[k];S.pool=[];m.remove();log(`能量池 ${pt(t)} 注入：自由 +${add.free}、希望 +${add.wish}、不動 +${add.locked}`);save('三棵樹長大了！')};
+    draw();
+  },
+  payInt(){const L=intMonths();if(!L.length)return;ask('確定要發放利息嗎？',[],()=>{let s=0;for(const mk of L){const p=intPreview();for(const k in p){S.trees[k]+=p[k];s+=p[k];const mm=M(mk);mm.int[k]=(mm.int[k]||0)+p[k]}log(`${mk} 利息：`+Object.keys(p).map(k=>`${NAMES[k]} +${p[k]}`).join('、'))}S.interest.last=curM();save(`利息 +${pt(s)}，樹又長大了！`)},`${L.length>1?'共 '+L.length+' 個月，':''}本月預估：${Object.entries(intPreview()).map(([k,v])=>NAMES[k]+' +'+v).join('、')}`,'確定發放')},
+  addIncome(){ask('額外鼓勵',[{label:'原因（例：主動整理房間）',max:30},{label:'點數',type:'number'}],v=>{const a=num(v[1]);if(!v[0])return'請填原因';if(!(a>0))return'點數要大於 0';addPool(v[0],a,'bonus');log(`鼓勵 +${pt(a)}（${v[0]}）進能量池`);save('已加入能量池')})},
+  spend(){ask('記一筆支出',[{label:'從哪棵樹',type:'select',opts:[['free','自由樹'],['wish','希望樹（心願用途）']].concat(unlocked()?[['locked','不動樹（已解鎖）']]:[])},{label:'點數',type:'number'},{label:'用途'}],v=>{const a=num(v[1]);if(!(a>0))return'點數要大於 0';if(a>S.trees[v[0]])return'樹上的點數不夠';S.trees[v[0]]-=a;M().spend+=a;log(`${NAMES[v[0]]} 支出 ${pt(a)}${v[2]?'（'+v[2]+'）':''}`);save('已記錄支出')})},
+  adjGame(){ask('家長加減休閒時間',[{label:'分鐘（負數為扣除）',type:'number'},{label:'原因'}],v=>{const a=num(v[0]);if(!a)return'請填分鐘數';S.game.bal=Math.max(0,S.game.bal+a);log(`家長調整休閒時間 ${a>0?'+':''}${a} 分${v[1]?'（'+v[1]+'）':''}`);save()})},
+  editDeal(){const c=S.contract;ask('編輯合約',[{label:'合約名稱',value:c.title,max:30},{label:'獎勵（用逗號分隔「名次:點數」）',value:c.tiers.map(t=>t.r+':'+t.a).join(', '),max:200}],v=>{const tiers=v[1].split(/[,，\n]/).map(l=>l.split(/[:：]/)).filter(p=>p[0]&&p[0].trim()).map(p=>({r:p[0].trim(),a:num(p[1])}));if(!v[0]||!tiers.length||tiers.length>10||tiers.some(t=>!(t.a>=0)||t.r.length>20))return'格式：第 1 名:1000, 第 2 名:500（最多 10 項）';c.title=v[0];c.tiers=tiers;if(!tiers.some(t=>t.r===c.hit))c.hit=null;log('更新合約');save()})},
+  resetDeal(){S.contract.hit=null;log('開新合約');save()},
+  setMoney(){const R=rates();ask('比例・零用錢・利息・匯率',[{label:'自由樹 %',type:'number',value:S.ratio.free},{label:'希望樹 %',type:'number',value:S.ratio.wish},{label:'不動樹 %',type:'number',value:S.ratio.locked},{label:'每月零用錢（點）',type:'number',value:S.allow.amt},{label:'希望樹月利息 %',type:'number',value:R.wish},{label:'不動樹月利息 %',type:'number',value:R.locked},{label:`換休閒時間：每 ${S.game.unit} 分鐘要幾點`,type:'number',value:S.game.exch.pts}],v=>{const r=v.slice(0,3).map(num),al=num(v[3]),iw=Number(v[4]),il=Number(v[5]),p=num(v[6]);if(r.some(x=>!(x>=0))||r[0]+r[1]+r[2]!==100)return'三個比例加起來要等於 100';if(!(al>=0))return'零用錢要 ≥ 0';if(!(iw>=0&&iw<=10&&il>=0&&il<=10))return'利息請填 0–10';if(!(p>0))return'點數要大於 0';S.ratio={free:r[0],wish:r[1],locked:r[2]};S.allow.amt=al;S.interest.rates={free:R.free||0,wish:iw,locked:il};S.game.exch.pts=p;log(`設定：比例 ${r.join('/')}、零用 ${al}、利息 希望 ${iw}% 不動 ${il}%、${p} 點換 ${S.game.unit} 分`);save('設定已更新')})},
+  setLock(){const L=S.lock||{start:'2026-01-01',y:4,m:0};ask('不動樹解鎖日',[{label:'起算日',type:'date',value:L.start},{label:'鎖定幾年',type:'number',value:L.y},{label:'再加幾個月（0–11）',type:'number',value:L.m}],v=>{const y=num(v[1]),m=num(v[2]);if(!v[0])return'請選起算日';if(!(y>=0)||!(m>=0&&m<12))return'年要 ≥ 0，月要在 0–11';S.lock=(y||m)?{start:v[0],y,m}:null;log(S.lock?`不動樹解鎖日改為 ${unlockAt().toLocaleDateString('zh-TW')}`:'不動樹改為永久鎖定');save()},'預設：2026/1/1 起算 4 年 = 2030/1/1 解鎖')},
+  setBal(){ask('直接修正餘額',[{label:'自由樹',type:'number',value:S.trees.free},{label:'希望樹',type:'number',value:S.trees.wish},{label:'不動樹',type:'number',value:S.trees.locked},{label:'休閒時間（分）',type:'number',value:S.game.bal}],v=>{const n=v.map(num);if(n.some(x=>!(x>=0)))return'請填 0 以上的數字';[S.trees.free,S.trees.wish,S.trees.locked,S.game.bal]=n;log('家長修正餘額');save()})},
+  backup(){const j=JSON.stringify(S);const done=()=>toast('備份已複製，請貼到記事本保存');try{navigator.clipboard.writeText(j).then(done,()=>ask('備份資料',[{label:'全選後複製保存',type:'area',value:j}],()=>{}))}catch(x){ask('備份資料',[{label:'全選後複製保存',type:'area',value:j}],()=>{})}},
+  restore(){ask('還原備份',[{label:'貼上備份的內容',type:'area'}],v=>{let o;try{o=JSON.parse(v[0])}catch(x){return'格式不對，請貼上完整的備份'}if(!o||typeof o!=='object'||!o.trees||!o.pool||!o.mon||!o.game)return'這不是小樹銀行的備份';const n=sanitize(o);n.rev=Math.max(n.rev,S.rev);delete n.pin;delete n.pinH;if(S.pinH)n.pinH=S.pinH;else n.pin=S.pin;S=n;log('從備份還原（家長密碼維持不變）');save('已還原備份')},'還原會蓋掉目前所有資料，家長密碼不會被改。')},
+  signOutDev(){ask('登出這台裝置？',[],()=>{setParent(false);try{localStorage.removeItem('treebank')}catch(e){}fb.auth.signOut()},'登出後，這台裝置要重新輸入家庭帳號和密碼才能使用。','登出')},
+  fixClock(){const n=NOW();let c=0;for(const l of S.log)if(l.t>n){l.t=n;c++}log(`家長確認裝置時間正確，校正 ${c} 筆紀錄`);save('已校正')},
+  setPin(){ask('改家長密碼',[{label:'新密碼（4–8 碼）',type:'password'},{label:'再輸入一次',type:'password'}],v=>{if(!/^\S{4,8}$/.test(v[0]))return'請輸入 4–8 碼';if(v[0]==='0000')return'不能用 0000';if(v[0]!==v[1])return'兩次輸入不一樣';return setPinValue(v[0]).then(()=>{log('更改家長密碼');save('密碼已更新')})})},
+};
+
+function forcePin(){ask('請先設定新的家長密碼',[{label:'新密碼（4–8 碼，不能是 0000）',type:'password'},{label:'再輸入一次',type:'password'}],v=>{if(!/^\S{4,8}$/.test(v[0]))return'請輸入 4–8 碼';if(v[0]==='0000')return'不能用 0000';if(v[0]!==v[1])return'兩次輸入不一樣';return setPinValue(v[0]).then(()=>{log('設定家長密碼');save('密碼已設定，請記好')})},'預設密碼 0000 大家都猜得到，第一次登入要先換掉。','設定密碼',true)}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.closest('.modal')||!ready)return;
+  const bk=b.id||b.dataset.play||b.dataset.ok||b.dataset.no||b.dataset.alert||b.dataset.hit||'';if(bk&&Math.abs(NOW()-(lastBtn[bk]||0))<700)return;if(bk)lastBtn[bk]=NOW();
+  if(b.dataset.tab){tab=b.dataset.tab;try{history.replaceState(null,'','#'+tab)}catch(x){}render();try{window.scrollTo(0,0)}catch(x){}return}
+  if(b.id==='pbtn'){
+    if(parent){setParent(false);render();return}
+    ask('家長登入',[{label:'家長密碼',type:'password'}],v=>{const lk=lockGet();if(lk.until>NOW())return`錯誤太多次，請 ${Math.ceil((lk.until-NOW())/60000)} 分鐘後再試`;
+      return checkPin(v[0]).then(ok=>{if(!ok){lk.n=(lk.n||0)+1;if(lk.n>=5){lk.until=NOW()+300000;lk.n=0;lockSet(lk);return'錯誤太多次，請 5 分鐘後再試'}lockSet(lk);return`密碼不對，還可以試 ${5-lk.n} 次`}
+        lockSet({});setParent(true);render();toast('已進入家長模式');if(pinDefault())setTimeout(forcePin,50)})});return}
+  if(readOnly)return;
+  if(clockBad()&&!parent){ask('時間好像不對',[],()=>{},'這台裝置的日期時間比最近的紀錄還早，可能被調過。請把日期時間調回正確，或請爸媽登入處理。','知道了',true);return}
+  if(b.dataset.play){const m=Number(b.dataset.play),since=NOW()-(S.game.lastEnd||0);
+    if(since<600000)ask('剛剛才玩過喔',[],()=>startPlay(m),`建議再休息 ${Math.ceil((600000-since)/60000)} 分鐘。還是要現在開始嗎？（只是提醒）`,'現在開始');else startPlay(m);return}
+  const id=b.dataset.alert||b.id;
+  if(act[id]){act[id]();return}
+  if(!parent)return;
+  if(pact[id]){pact[id]();return}
+  if(b.dataset.delpool){const p=S.pool.find(x=>x.id===b.dataset.delpool);if(!p)return;S.pool=S.pool.filter(x=>x!==p);log(`從能量池移除「${p.label}」`);save();return}
+  if(b.dataset.hit){const c=S.contract,t=c.tiers.find(x=>x.r===b.dataset.hit);c.hit=t.r;addPool(`${c.title} ${t.r}`,t.a,'contract');log(`${c.title} 達成 ${t.r}，${pt(t.a)} 進能量池`);save('獎金已放進能量池');return}
+  if(b.dataset.ok||b.dataset.no){const r=S.req.find(x=>x.id===(b.dataset.ok||b.dataset.no));if(!r||r.st!=='pending')return;
+    if(b.dataset.ok){if(r.amt>S.trees.wish){toast('希望樹的點數不夠');return}S.trees.wish-=r.amt;M().spend+=r.amt;r.st='ok';log(`核准希望樹 ${pt(r.amt)}：${r.why}`);save('已核准並扣款')}
+    else{r.st='no';log(`沒有核准希望樹申請 ${pt(r.amt)}：${r.why}`);save()}}
+});
+boot();
+}
+</script>
+</body>
+</html>
