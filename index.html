@@ -59,6 +59,7 @@ main{padding:16px max(4vw,16px) 60px;max-width:760px;margin:0 auto;display:grid;
 .split div{background:var(--bg);border-radius:12px;padding:8px 4px;border:1px solid var(--line)}
 .split b{display:block;font-size:18px}
 .clock{display:grid;place-items:center;margin:4px auto 8px;width:min(240px,70vw);aspect-ratio:1;border-radius:50%;border:10px solid var(--coral);text-align:center}
+.clock b.endt{font-size:clamp(40px,12vw,60px);white-space:nowrap}.clock b.endt .ap{display:block;font-size:18px;line-height:1.4;font-weight:600}
 .clock b{font-size:clamp(44px,14vw,68px);line-height:1;font-variant-numeric:tabular-nums}
 .clock small{display:block;color:var(--mute);font-size:14px}
 .clock.run{border-color:var(--sun);animation:pulse 2s ease-in-out infinite}
@@ -356,10 +357,10 @@ function viewTrend(){
 function viewGame(){
   const U=S.game.unit,tm=S.game.timer,running=tm&&tm.end>NOW(),P=S.game.exch.pts;
   return `<div class="card" style="text-align:center"><h2>休閒時間 <span>${running?'正在玩':'可用時間'}</span></h2>
-  <div class="clock${running?' run':''}"><div><b id="clk">${running?fmt(tm.end-NOW()):S.game.bal}</b><small>${running?'剩餘時間':'分鐘'}</small></div></div>
+  <div class="clock${running?' run':''}"><div>${running?`<small>這次玩到</small><b class="endt"><span class="ap">${hm(tm.end).replace(/[0-9:]/g,'').trim()}</span>${hm(tm.end).replace(/[^0-9:]/g,'')}</b><small>${hm(tm.start)} 開始・${tm.mins} 分鐘</small>`:`<b id="clk">${S.game.bal}</b><small>分鐘</small>`}</div></div>
   ${running?`<button class="hot" id="stop">提早結束（剩下的時間退回）</button>`:
     S.game.bal>=U&&!readOnly?`<p style="margin:4px 0 8px">要玩多久？（每次 ${U} 分鐘為單位）</p><div class="chips">${[1,2,3,4].map(n=>n*U).filter(m=>m<=S.game.bal).map(m=>`<button class="hot" data-play="${m}">${m} 分</button>`).join('')}</div>`:`<p class="note">再 ${U-S.game.bal} 分鐘就能玩 ${U} 分鐘，用自由樹換吧！</p>`}
-  <p class="note">每連續玩 30 分鐘，會提醒你休息 10 分鐘。</p></div>
+  <p class="note">${running?`時間到了請自己停下來，讓眼睛休息一下。（還剩 ${S.game.bal} 分鐘可用）`:'按下去就會先扣掉時間，畫面會顯示玩到幾點。'}</p></div>
   <div class="card"><h2>用自由樹換時間 <span>${P} 點 = ${U} 分鐘</span></h2>
   <div class="row"><span>自由樹 ${pt(S.trees.free)}</span><span class="amt">最多換 ${Math.floor(S.trees.free/P)*U} 分</span></div>
   ${readOnly?'':`<div class="btns"><button class="pri" id="exch" ${S.trees.free>=P?'':'disabled'}>換時間</button>${parent?'<button id="adjGame">家長加減時間</button>':''}</div>`}</div>`;
@@ -380,7 +381,7 @@ function render(){
   if(tab==='set'&&!parent)tab='trees';
   let h=`<header><h1>小樹銀行・我的果園</h1><button id="pbtn">${parent?'家長模式 ✓ 登出':'家長登入'}${al.length?`<span class="badge">${al.length}</span>`:''}</button></header>
   <section class="orchard">${K3.map(k=>`<div class="tree">${treeSVG(k,S.trees[k],flowerN(k),fruitN(k))}<b>${S.trees[k].toLocaleString('zh-TW')}</b><small>${NAMES[k]}・${stage(S.trees[k])}<br>${{free:'向日葵・快樂',wish:'櫻花・希望',locked:'桔梗・不變'}[k]}</small></div>`).join('')}</section>
-  <nav>${tabs.map(([k,n])=>`<button data-tab="${k}" aria-current="${tab===k}">${n}${k==='game'?`・${running?'計時中':S.game.bal+'分'}`:''}</button>`).join('')}</nav><main>`;
+  <nav>${tabs.map(([k,n])=>`<button data-tab="${k}" aria-current="${tab===k}">${n}${k==='game'?`・${running?'玩到 '+hm(tm.end):S.game.bal+'分'}`:''}</button>`).join('')}</nav><main>`;
   if(al.length&&tab==='trees')h+=`<div class="alert"><b>家長待辦</b>${al.map(a=>`<div class="row"><span>${esc(a[1])}</span>${a[0]!=='tabTrees'&&!readOnly?`<button class="pri" data-alert="${a[0]}" style="min-height:36px">處理</button>`:''}</div>`).join('')}</div>`;
   h+={trees:viewTrees,trend:viewTrend,game:viewGame,deal:viewDeal}[tab]?.()||'';
   if(tab==='log')h+=`<div class="card"><h2>紀錄</h2>${S.log.length?S.log.map(l=>`<div class="row"><span>${esc(l.txt)}</span><span class="amt" style="font-weight:400;color:var(--mute);font-size:13px">${new Date(l.t).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</span></div>`).join(''):'<p class="empty">還沒有紀錄</p>'}</div>`;
@@ -395,14 +396,11 @@ function render(){
   h+=`<p class="note" style="text-align:center">${readOnly?'檢視模式：變更不會被儲存。':'比例 50 / 30 / 20・1 點 = 1 元・'+S.game.exch.pts+' 點換 '+S.game.unit+' 分鐘'}</p></main>`;
   $('#app').innerHTML=h;
   const cl=$('#cols');if(cl)cl.scrollLeft=cl.scrollWidth;
-  clearInterval(timerT);
+  clearTimeout(timerT);
   if(tm&&!running){S.game.lastEnd=tm.end;S.game.timer=null}
-  if(running){tm.start=tm.start||tm.end-tm.mins*60000;warned=Math.max(warned,Math.floor((NOW()-tm.start)/1800000));
-    timerT=setInterval(()=>{const t=S.game.timer;if(!t)return;const left=t.end-NOW();
-      if(left<=0){clearInterval(timerT);S.game.lastEnd=t.end;S.game.timer=null;log('休閒時間到');save('時間到！該休息囉');return}
-      const blk=Math.floor((NOW()-t.start)/1800000);if(blk>warned&&left>60000){warned=blk;ask('已經連續玩 30 分鐘了',[],()=>{},'起來動一動，讓眼睛休息 10 分鐘吧！（只是提醒，時間會繼續算）','好',true)}
-      const e=$('#clk');if(e)e.textContent=fmt(left)},1000)}
+  if(running)timerT=setTimeout(render,Math.min(tm.end-NOW()+500,2147483000));
 }
+const hm=t=>new Date(t).toLocaleTimeString('zh-TW',{hour:'numeric',minute:'2-digit'});
 function fmt(ms){const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 
 function ask(title,fields,ok,desc,okText,noCancel){
@@ -424,7 +422,7 @@ function ask(title,fields,ok,desc,okText,noCancel){
 const norm=v=>String(v).replace(/[\uFF01-\uFF5E]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/\u3000/g,' ').trim();
 const num=v=>{const n=Number(v);return Number.isFinite(n)&&Math.abs(n)<=100000?Math.round(n):NaN};
 function addPool(label,amt,src){S.pool.push({id:'p'+NOW()+Math.random().toString(36).slice(2,5),label,amt,src});M().inc[src]=(M().inc[src]||0)+amt}
-function startPlay(m){S.game.bal-=m;S.game.timer={start:NOW(),end:NOW()+m*60000,mins:m};warned=0;const w=wkKey();S.game.week[w]=(S.game.week[w]||0)+m;M().play+=m;log(`開始休閒時間 ${m} 分鐘`);save('開始計時，玩得開心！')}
+function startPlay(m){S.game.bal-=m;S.game.timer={start:NOW(),end:NOW()+m*60000,mins:m};warned=0;const w=wkKey();S.game.week[w]=(S.game.week[w]||0)+m;M().play+=m;log(`開始休閒時間 ${m} 分鐘`);save(`已扣 ${m} 分鐘，玩到 ${hm(S.game.timer.end)}`)}
 
 const act={
   claimAllow(){const L=allowList();if(!L.length)return;if(!parent&&(L.length!==1||L[0]!==curM())){toast('有好幾個月要補領，請爸媽登入後處理');return}const d=now(),day=ym(d)+'-'+String(d.getDate()).padStart(2,'0');for(const k of L){S.allow.given[k]=day;addPool(`${+k.slice(5)} 月零用錢`,S.allow.amt,'allow');log(`${+k.slice(5)} 月零用錢 ${pt(S.allow.amt)} 入能量池`)}save(L.length>1?`補領 ${L.length} 個月零用錢 ✓`:'零用錢已入帳 ✓')},
